@@ -1,0 +1,9 @@
+Starting MCP inspector...
+⚙️ Proxy server listening on 127.0.0.1:6277
+🔑 Session token: 1e259888dfe88d47848479a0bf18776807e5903aa2b31ba946cef95f0c0f8cc6
+Use this token to authenticate requests or set DANGEROUSLY_OMIT_AUTH=true to disable auth
+
+🔗 Open inspector with token pre-filled:
+   http://localhost:6274/?MCP_PROXY_AUTH_TOKEN=1e259888dfe88d47848479a0bf18776807e5903aa2b31ba946cef95f0c0f8cc6
+
+🔍 MCP Inspector is up and running at http://127.0.0.1:6274 🚀

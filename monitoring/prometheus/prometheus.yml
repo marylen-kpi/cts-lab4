@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: "kv-coordinator"
+    static_configs:
+      - targets: ["coordinator:8000"]
+
+  - job_name: "kv-replicas"
+    static_configs:
+      - targets:
+          - "shard-1-r1:8001"
+          - "shard-1-r2:8001"
+          - "shard-1-r3:8001"
+          - "shard-2-r1:8001"
+          - "shard-2-r2:8001"
+          - "shard-2-r3:8001"

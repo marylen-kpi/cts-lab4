@@ -1,0 +1,8 @@
+route:
+  receiver: "default-log"
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 1m
+
+receivers:
+  - name: "default-log"

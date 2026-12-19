@@ -1,0 +1,119 @@
+{
+  "uid": "kv-cluster-lab4",
+  "title": "KV Sharded Cluster — Lab 4",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Cluster Replicas State (1=UP, 0=DOWN)",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "kv_replica_up",
+          "legendFormat": "{{shard_id}}/{{replica_id}} ({{role}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "bargauge",
+      "title": "Data Distribution Across Shards (Leader Active Items)",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "kv_shard_items_total{role=\"leader\"}",
+          "legendFormat": "{{shard_id}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Coordinator Latency p50 / p95 / p99 (seconds)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(kv_http_request_duration_seconds_bucket{service=\"coordinator\"}[1m])))",
+          "legendFormat": "p50"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(kv_http_request_duration_seconds_bucket{service=\"coordinator\"}[1m])))",
+          "legendFormat": "p95"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(kv_http_request_duration_seconds_bucket{service=\"coordinator\"}[1m])))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Throughput (req/s) & 5xx Error Rate (%)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (service) (rate(kv_http_requests_total[1m]))",
+          "legendFormat": "RPS {{service}}"
+        },
+        {
+          "expr": "100 * sum by (service) (rate(kv_http_requests_total{status_code=~\"5..\"}[1m])) / clamp_min(sum by (service) (rate(kv_http_requests_total[1m])), 0.001)",
+          "legendFormat": "5xx % {{service}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Replication Lag (seconds & WAL entries)",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "kv_replication_lag_seconds",
+          "legendFormat": "lag_s {{replica_id}}"
+        },
+        {
+          "expr": "kv_replication_lag_entries",
+          "legendFormat": "lag_entries {{replica_id}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "LWW Conflicts Resolved & Keys Rebalanced",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (winner) (kv_lww_conflicts_resolved_total)",
+          "legendFormat": "LWW {{winner}}"
+        },
+        {
+          "expr": "sum by (from_shard, to_shard) (kv_rebalance_keys_moved_total)",
+          "legendFormat": "Rebalance {{from_shard}}->{{to_shard}}"
+        }
+      ]
+    }
+  ]
+}
